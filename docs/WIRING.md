@@ -103,7 +103,7 @@ ENCODER_B, BACK, GND, 3V3`.
 | BACK          | 25       | GP19 | Active low |
 | CONFIRM       | 26       | GP20 | Active low |
 
-If the knob runs backwards, set `ENC_REVERSE 1` in `src/config.h`. If one click moves two
+If the knob runs backwards, set `ENC_REVERSE 1` in `SpinCoater/src/config.h`. If one click moves two
 steps, set `ENC_STEPS_PER_DETENT 2`. If the screen stays blank or garbled, the module may
 be an SSD1306: set `OLED_IS_SH1106 0`.
 

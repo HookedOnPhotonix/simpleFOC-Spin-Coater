@@ -1,5 +1,5 @@
 // Host-side tests for the motion engine (no hardware needed).
-//   g++ -std=c++17 -Wall -Wextra -I../src test_motion.cpp ../src/motion.cpp -o test_motion && ./test_motion
+//   g++ -std=c++17 -Wall -Wextra -I../SpinCoater/src test_motion.cpp ../SpinCoater/src/motion.cpp -o test_motion && ./test_motion
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>

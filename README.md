@@ -65,21 +65,16 @@ SPIN COATER
     V per krpm | V max | Knob rpm step | Test: turn 1 rev | Info | Factory defaults (hold PUSH)
 ```
 
-## Building
+## Building and uploading
 
-The project uses PlatformIO with Earle Philhower's `arduino-pico` core. That core provides
-`setup1()`/`loop1()`, which this firmware needs for the second core.
+**Step-by-step instructions: [docs/FLASHING.md](docs/FLASHING.md).**
 
-```bash
-pio run -t upload
-```
+The `SpinCoater/` folder is a ready-made Arduino sketch: open `SpinCoater/SpinCoater.ino`
+in the Arduino IDE. The code lives in `SpinCoater/src/`. PlatformIO builds the same files
+(`src_dir = SpinCoater/src` in `platformio.ini`).
 
-The first upload may need BOOTSEL mode: hold BOOTSEL while plugging in the USB cable.
-
-To use the Arduino IDE instead: install the "Raspberry Pi Pico/RP2040" core by Earle
-Philhower plus the **Simple FOC** and **U8g2** libraries. Create a sketch folder
-`SpinCoater/`, rename `src/main.cpp` to `SpinCoater.ino`, and copy the other `src/` files
-next to it.
+Either way you need Earle Philhower's `arduino-pico` board package (not the Arduino Mbed
+one). It provides `setup1()`/`loop1()`, which this firmware uses for the second core.
 
 ### Unit tests (host)
 
@@ -87,7 +82,7 @@ The motion engine (ramps, recipe sequencing, position trajectories) is plain C++
 tested on a PC:
 
 ```bash
-cd test && g++ -std=c++17 -Wall -I../src test_motion.cpp ../src/motion.cpp -o test_motion && ./test_motion
+cd test && g++ -std=c++17 -Wall -I../SpinCoater/src test_motion.cpp ../SpinCoater/src/motion.cpp -o test_motion && ./test_motion
 ```
 
 ## Architecture
@@ -141,11 +136,12 @@ settings and recipes are only written while the rotor isn't spinning.
 
 1. Mount the magnet and sensor (see [WIRING.md](docs/WIRING.md#pico--as5600-optional-later)).
    Wire it to GP26/GP27, which is I2C1, separate from the OLED.
-2. Uncomment `-DUSE_AS5600=1` in `platformio.ini` and rebuild.
+2. Set `#define USE_AS5600 1` in `SpinCoater/src/config.h` (or, in PlatformIO, uncomment
+   `-DUSE_AS5600=1` in `platformio.ini`) and re-upload.
 3. At power-up the motor does a short alignment wiggle. If alignment fails, the firmware
    falls back to open loop (Settings → Info shows `open loop`).
 4. Closed loop gives measured RPM, stall-proof velocity control, and true absolute position.
-   Home is saved to flash. Starting PID gains are in `src/config.h` (`CL_VEL_*`,
+   Home is saved to flash. Starting PID gains are in `SpinCoater/src/config.h` (`CL_VEL_*`,
    `CL_ANGLE_P`) and will need tuning on your rig.
 
 ## More speed (optional)
@@ -154,14 +150,17 @@ The TMC6300 accepts up to 11 V and the motor is rated 6–8 V. A USB-C PD "trigg
 set to 9 V roughly doubles the available speed. If you add one:
 * Set `SUPPLY_VOLTAGE 9.0f` in `config.h`.
 * Keep *V max* at or below about 4.3 V (7.4 V ÷ √3) so the motor stays within its rating.
-* Feed the Pico's VSYS through a diode, or use a separate 5 V regulator.
-* Never put 9 V on VBUS while the Pico's own USB is plugged in.
+* Power the Pico from a small 5 V buck regulator into **VSYS** (pin 39) through a Schottky
+  diode (e.g. 1N5817). The OLED and AS5600 stay on the Pico's 3V3(OUT) as before.
+* Never put 9 V on the Pico's VBUS or VSYS pins.
 
 ## Files
 
 ```
-platformio.ini
-src/
+platformio.ini    PlatformIO build (uses SpinCoater/src)
+SpinCoater/
+ SpinCoater.ino   Arduino IDE entry file (open this)
+ src/
   config.h        pin map, hardware constants, closed-loop gains
   types.h         Settings, Recipe, MotionStatus (plain data)
   motion.h/.cpp   motion engine: ramps, recipes, position trajectory (host-testable)
@@ -173,4 +172,5 @@ src/
   main.cpp        core 0 / core 1 entry points
 test/test_motion.cpp
 docs/WIRING.md
+docs/FLASHING.md  how to build and upload
 ```

@@ -4,7 +4,8 @@
 #pragma once
 
 // ---------------------------------------------------------------------------
-// Optional closed loop. Set to 1 once an AS5600 is mounted under the motor.
+// Optional closed loop. Set to 1 once an AS5600 is mounted under the motor
+// (Arduino IDE: edit here; PlatformIO: here or -DUSE_AS5600=1 in platformio.ini).
 #ifndef USE_AS5600
 #define USE_AS5600 0
 #endif
